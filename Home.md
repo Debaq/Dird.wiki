@@ -1,3 +1,3 @@
 # Welcome to the DIRD wiki!
 
-Please refer to the sidebar of contents.
+## Please refer to the sidebar of contents.

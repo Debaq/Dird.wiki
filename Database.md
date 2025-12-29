@@ -225,3 +225,5 @@ The database is instantiated only at startup. The schema definition lives in `sr
 
 This keeps the system strictly local-first, offline-capable, and able to evolve safely without data loss.
 
+
+(agregar uso de query)

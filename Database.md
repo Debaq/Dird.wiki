@@ -215,13 +215,13 @@ This structure favors local-first operation, explicit migrations, and predictabl
 
 # Migrations & Local Persistence
 
-DIRD uses Dexie as a thin, explicit abstraction over IndexedDB. Although IndexedDB itself is schemaless, Dexie enforces a versioned schema through declared stores and indexes. Each `version(n)` represents a concrete database shape. Any change to indexes, tables, or data expectations increments the version and defines how existing user data is upgraded.
+DIRD uses Dexie as a thin, explicit layer over IndexedDB. While IndexedDB itself is schemaless, Dexie enforces a versioned schema via declared stores and indexes. Each `version(n)` defines a concrete database shape. Any change to tables, indexes, or data expectations increments the version and specifies how existing data is upgraded.
 
-Migrations are executed automatically and locally in the user’s browser the next time the app is loaded. The database is persisted per origin, requires no server, and survives reloads and restarts. If the schema version matches, no work is done. If it is higher, Dexie applies each intermediate migration sequentially.
+Migrations run automatically and locally in the browser the next time the app loads. The database is per-origin, requires no server, and persists across reloads and restarts. If the stored version matches the current one, nothing happens. If it is lower, Dexie applies each intermediate migration in order.
 
-Structural changes such as adding indexes or tables are defined in `.stores()`. Data fixes or backfills are handled in `.upgrade()` callbacks, which run inside a transaction. These upgrades are deterministic and must be idempotent, as they may be retried if interrupted.
+Structural changes are declared in `.stores()`. Data fixes or backfills are handled in `.upgrade()` callbacks, which run inside a transaction. These upgrades must be deterministic and idempotent, since they may be retried if interrupted.
 
-Dexie does not sync or replicate data by default. All reads and writes happen locally and synchronously from the app’s perspective using async IndexedDB primitives. Query performance is predictable because all access paths are backed by explicit indexes defined at schema level.
+The database is instantiated only at startup. The schema definition lives in `src/lib/db/schema.ts`. Dexie does not handle sync or replication; all reads and writes are local, using async IndexedDB primitives. Query performance is predictable because all access paths rely on explicitly defined indexes.
 
-This approach guarantees that older installations can safely evolve without data loss, while keeping the database strictly local-first and offline-capable.
+This keeps the system strictly local-first, offline-capable, and able to evolve safely without data loss.
 

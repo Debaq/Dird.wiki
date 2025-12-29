@@ -6,7 +6,7 @@ Below are the core entities of the system, including their purpose and all defin
 
 ---
 
-## 1. Patients (`patients`)
+## 1. Patients 
 
 Represents a clinical patient. This is the root entity for most of the system’s data and is required for traceability, reporting, and longitudinal analysis.
 
@@ -33,7 +33,7 @@ Indexes:
 
 ---
 
-## 2. Sessions (`sessions`)
+## 2. Sessions
 
 A session represents a clinical encounter or evaluation instance for a patient. It groups images, reports, and derived data.
 
@@ -56,7 +56,7 @@ Indexes:
 
 ---
 
-## 3. Images (`images`)
+## 3. Images 
 
 Stores original and processed retinal images linked to a session.
 
@@ -77,7 +77,7 @@ Indexes:
 
 ---
 
-## 4. Detections (`detections`)
+## 4. Detections 
 
 Bounding-box level findings, either AI-generated or manually created.
 
@@ -99,7 +99,7 @@ Indexes:
 
 ---
 
-## 5. Segmentations (`segmentations`)
+## 5. Segmentations 
 
 Pixel-level annotations associated with an image.
 
@@ -122,7 +122,7 @@ Indexes:
 
 ---
 
-## 6. Reports (`reports`)
+## 6. Reports
 
 Generated PDF reports linked to a session.
 
@@ -143,7 +143,7 @@ Indexes:
 
 ---
 
-## 7. Measurements (`measurements`)
+## 7. Measurements
 
 Distance or size measurements taken over images.
 
@@ -165,7 +165,7 @@ Indexes:
 
 ---
 
-## 8. Image Classifications (`imageClassifications`)
+## 8. Image Classifications 
 
 High-level clinical classification per image, integrating AI output and clinical guidelines.
 
@@ -186,7 +186,7 @@ Indexes:
 
 ---
 
-## 9. Pending Contributions (`pendingContributions`)
+## 9. Pending Contributions
 
 Tracks data pending external submission or review.
 

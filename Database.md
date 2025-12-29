@@ -204,7 +204,7 @@ Indexes:
 
 ---
 
-## Logical Relationships
+# Logical Relationships
 
 Patients own Sessions.  
 Sessions group Images and Reports.  
@@ -213,7 +213,7 @@ PendingContributions reference entities indirectly for asynchronous workflows.
 
 This structure favors local-first operation, explicit migrations, and predictable query paths.
 
-## Migrations & Local Persistence
+# Migrations & Local Persistence
 
 DIRD uses Dexie as a thin, explicit abstraction over IndexedDB. Although IndexedDB itself is schemaless, Dexie enforces a versioned schema through declared stores and indexes. Each `version(n)` represents a concrete database shape. Any change to indexes, tables, or data expectations increments the version and defines how existing user data is upgraded.
 

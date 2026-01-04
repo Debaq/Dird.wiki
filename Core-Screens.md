@@ -39,7 +39,42 @@ The screen is organized into three primary tabs: images, analysis, and reports. 
 
 SessionView depends on routing parameters for patient and session identification and does not maintain or mutate cross-session or cross-patient state. Navigation to and from this view is handled exclusively through route transitions.
 
-This view also serves as the entry point for image-level navigation, routing into the image viewer at ```/patients/:patientId/sessions/:sessionId/images/:imageId```
+This view also serves as the entry point for image-level navigation, routing into the image viewer from the ```ImageGallery.tsx``` module, at ```/patients/:patientId/sessions/:sessionId/images/:imageId```
+
+## Image Editor
+Main file located in src/components/canvas/ImageAnalyzer
+
+Image analyzer is the primary image-level analysis and annotation screen. it's accessed via /patients/:patientId/sessions/:sessionId/images/:imageId
+
+This view owns all image-scoped interaction, including:
+- Visualization of AI annotations, and manual annotations
+- Corrections, measurements
+- Contribution making
+- Re-running AI detections
+
+It owns mutations for the detection, measurement and pendingContribution tables. It reads from the image and session tables.
+
+It operates strictly within the context of a single image, it doesn't manage session-level or patient-level lifecycles. 
+
+This view acts as a **coordination layer** between multiple subsystems:
+- Canvas rendering and interaction
+- AI analysis utilites
+- Manual annotation tools
+- Image processing utilities
+- Contribution and dataset curation workflows
+
+ImageAnalyzer also does not implement AI models or inference logic itself, it does however execute analysis functions and post-processing analysis. Analytical computations are delegated to specialized analysis modules. It's only responsible for invoking these modules, aggregating their outpots, and presenting results visually.
+
+State management within ImageAnalyzer is divided into:
+- Local UI state (active tools, panels, dialogs)
+- Shared canvas state (selection, undo/redo history)
+- Persisted image state (detections, annotations, measurements)
+
+Undo and redo functionality is implemented at image level, and only affects persisted detection and annotation records for the active image. It is not global and it's not cross-image.
+
+Navigation within ImageAnalyzer is image-scoped. Users move between images in the same session, using route-based navigation. It's also the home of the advanced editor mode, which is an UI mode within the same navigation route.
+
+Finally, it does not mutate session metadata, patient data, or cross-image aggregates.
 
 # Reports
 # Configuration

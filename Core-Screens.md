@@ -137,6 +137,109 @@ Navigation within ImageAnalyzer is image-scoped. Users move between images in th
 Finally, it does not mutate session metadata, patient data, or cross-image aggregates.
 
 # Reports
+Main file located in ```src/components/reports/GlobalReportsList```
+Route: ```/reports```
+
+```GlobalReportsList``` is the **application-wide reporting screen.** It provides a general view of all reports generated across all sessions and patients, independent of navigation context. It's a **global management screen**.
+
+This view owns:
+- Listing generated reports
+- Filtering of reports (date, single sessions, combinated sessions, report status)
+- Search of reports (notes, metadata)
+- Viewing, downloading and finalizing preliminary reports
+
+It also reads from the ```reports```, ```session``` and ```patients``` data for display.
+It **does not** create reports, or mutate image, detection or segmentation data.
+
+All persistence is handled via IndexedDB (Dexie). No server-side persistence is involved.
+
+There are no global shared states in this view, only local states, limited to:
+- Filtering and search UI state
+- Modal visiblity state
+- Temporary report selection state
+
+This view does not:
+- Generate reports from scratch
+- Perform AI inference
+- Manage patient or session lifecycles
+- Coordinate cross-session analytics
+
 # Configuration
+Main file located in ```src/components/settings/Settings```
+Route: ```/settings```
+
+The Settings view is the global configuration interface for the application. It allows the user to modify appearance, processing, AI model configuration, reporting preferences, debugging options, PWA behavior, and application metadata.
+
+This view does not manage domain data (patients, sessions, images, reports). Instead, it mutates global configuration state stored in useConfigStore, which is consumed by multiple subsystems across the app.
+
+Settings acts exclusively as a configuration editor. It does not execute workflows, perform inference, or own persisted domain entities.
+
+This view is responsible for:
+- Editing global appearance and localization settings
+- Configuring AI model sources (local vs API)
+- Defining processing and analysis parameters
+- Managing debug and maintenance utilities
+- Exposing application metadata and update mechanisms
+- Stating current version
+- Cache clearing
+
+Settings delegates all persistent state to the configuration store and does not directly interact with patient or session data, except for maintenance utilities (e.g. cleanup of invalid annotations). 
+
 # Contributions
+Main file located ```src/components/contribution/ContributeMenu```
+Route: ```/contribute```
+
+```ContributeMenu``` is the **central coordination screen for dataset and knowledge contributions**. It allows users to review, curate, and submit locally modified data back to the project's central infrastructure (models, guidelines, conclusions).
+
+This view represents the boundary between local, offline-first usage and external contribution APIs
+
+It owns the cycle of **pending** contributions, including:
+- Reviewing locally modified images and annotations
+- Reviewing modified clinical guidelines
+- Reviewing modified diagnostic conclusions
+- Marking modified images in bulk for contribution
+- Submitting contributions to the remote contribution API
+- Tracking submission progress and success/failure states
+- Collecting qualitive user feedback
+
+The system supports multiple contribution categories, all coordinated here:
+- Image contributions
+-   - Images with manual detections, segmentations, measurements, or classifications
+-   - Bundles original image data with all associated annotations
+-   - Converts painted pixel annotations into segmentation masks before submission
+-   - Guideline contributions
+-   - Modified or newly created clinical guidelines
+-   - Submitted as structured JSON metadata
+- Conclusion contributions
+-   - Modified image-level classifications or diagnostic conclusions
+-   - Submitted independently from image data
+
+Each contribution is tracked locally via the pendingContributions table with a status lifecycle (pending -> submitted).
+
+It owns mutations to ```pendingContribution``` table. It reads from the ```image```, ```detection```, ```segmentation```, ```measurement```, ```imageClassification``` and ```session``` tables.
+
+All contributions states are persisted locally until successfully submitted.
+
+States are limited to local, through:
+- UI interaction state 
+- Submission state
+- Temporary selection state
+
+This view is strictly a **curation and submission layer**, not an editing or analysis tool. 
+
+It is the only place where local data crosses the boundary into external systems, making it a critical trust, privacy and data integrity boundary.
+
 # Academy
+Main file located in ```src/components/academy/AcademyView```
+Route: ```/academy```
+
+```AcademyView``` is the **educational and reference hub** of the application. It provides clinical context, protocol explanations, detected class definitions, and supporting documentation for how DIRD works. This view is informational by design and does not participate in patient, session, or image workflows.
+
+It's a companion to the diagnostic workflow, providing explanations for how the system interprets and uses AI detections, for example.
+
+States of this view include UI states, such as:
+- Active clinical protocol tab
+- Educational structure and presentation
+- Links to external guides and internal documentation assets
+
+Changes to this view only affect user understanding, not application behaviour.

@@ -42,4 +42,4 @@ A failed contribution remains ```pending```, so it will appear again in the cont
 The client enforces a transient submission lock during an active submission to prevent accidental double-clicks. This does not constitute true deduplication or idempotency.
 
 ## Server-side
-Every submission generates a new ```$uniqueID```, so there's no check for duplicated submissions inside the API. The system assumes submissions are non-idempotent. The client enforces a transient submission lock to avoid accidental double submission, but does not attempt content-based deduplication.    
+Every submission generates a new ```$uniqueID```, so there's no check for duplicated submissions inside the API. The system assumes submissions are non-idempotent.  

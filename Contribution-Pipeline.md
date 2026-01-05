@@ -1,8 +1,8 @@
 # Contribution Lifecycle
 ## Creation/Making
-Marking contributions happen first in the Image editor, located in ```ImageAnalyzer.tsx```, inside ```src/components/canvas/ImageAnalyzer.tsx```. ```handleMarkSession``` inserts rows into the ```pendingContribution``` table. 
+**Marking** contributions happen first in the Image editor, located in ```ImageAnalyzer.tsx```, inside ```src/components/canvas/ImageAnalyzer.tsx```. ```handleMarkSession``` inserts rows into the ```pendingContribution``` table. 
 
-Similarly, conclusion contributions happen in ```DRClassificationCard.tsx```, inside ```src/components/analysis/DRClassificationCard.tsx```. Guideline contributions happen in ```Settings.tsx```, inside ```src/components/settings/Settings.tsx```.
+Similarly, **conclusion contributions** happen in ```DRClassificationCard.tsx```, inside ```src/components/analysis/DRClassificationCard.tsx```. **Guideline contributions** happen in ```Settings.tsx```, inside ```src/components/settings/Settings.tsx```.
 
 **All contributions have a status**, they all start as ```pending```. These operations are all local, no server involvement yet.
 

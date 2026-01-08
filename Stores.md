@@ -5,7 +5,7 @@ The application uses Zustand-based stores to manage **shared, cross-component st
 
 Stores are classified by **what they coordinate**, not by how many fields they contain.
 
-# Canvas Store
+## Canvas Store
 
 The canvas store **owns image-editor interaction state** for the Image Analyzer. It coordinates UI behaviour across canvas-related components that must stay synchronized. It is located in ```canvas-store.ts```
 
@@ -23,13 +23,13 @@ It DOES NOT:
 
 This store exists solely to prevent prop-drilling and desync issues between canvas UI elements.
 
-# Configuration Store
+## Configuration Store
 
 The configuration store is the **single source of truth for application configuration.** It defines how the application behaves globally. It's located in ```config-store.ts```, persisted via local storage. It defines **policy**, not workflow.
 
 It **owns** appearance and localization, AI model config (local vs API), processing and analysis parameters, reporting configuration, debug and logging configuration, active clinical guideline selection, and PWA related flags.
 
-It's **scope** is application-wide. It's persistent across reloads, and is read by multiple subsystems.
+It's **scope** is application-wide. It's persistent across reloads, is read by multiple subsystems, it is versioned and on version mismatch it runs migration logic to reconcile old stored values with the current schema.
 
 It's primarily written by settings view and bootstrap/migration logic. Other components are **expected to read-only** consume configuration.
 
@@ -38,7 +38,7 @@ It DOES NOT:
 - Store runtime UI state
 - Perform side effects (AI, DB, network)
 
-# Image-processing Store
+## Image-processing Store
 
 The image-processing store **coordinates temporary visualization pipelines** used during image analysis and experimentation. It's located in ```image-processing-store.ts```. It exists to allow reversible and experimental image processing without mutating domain data.
 
@@ -53,7 +53,7 @@ It DOES NOT:
 - Alter stored image data
 - Affect reports or AI inference directly 
 
-# Patient Store
+## Patient Store
 
 The patient store **mantains navigation continuity and user focus**, not domain ownership. It's located in ```patient-store.ts```.  It exists to avoid redundant route parsing and to preserve UI continuity across session navigation.
 
@@ -67,7 +67,7 @@ It does NOT:
 - Cache patient or session records
 - Perform mutations
 
-# Token Store
+## Token Store
 
 The token store **isolates usage quota tracking from domain workflows**. It's located in ```token-store.ts```. It exists to centralize quota and prevent token logic from leaking into unrelated components.
 

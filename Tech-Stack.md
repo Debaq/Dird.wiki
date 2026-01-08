@@ -6,7 +6,7 @@ Server usage is limited to a small auxiliary role.
 
 ---
 
-## Core Frameworks & Libraries
+# Core Frameworks & Libraries
 
 | Technology | Purpose |
 |---|---|
@@ -17,7 +17,7 @@ Server usage is limited to a small auxiliary role.
 | i18n | Internationalization and multi-language support across the UI and reports |
 ---
 
-## Frontend & UI
+# Frontend & UI
 
 | Technology | Purpose |
 |---|---|
@@ -31,7 +31,7 @@ Server usage is limited to a small auxiliary role.
 
 ---
 
-## Data & Persistence
+# Data & Persistence
 
 | Technology | Purpose |
 |---|---|
@@ -40,7 +40,7 @@ Server usage is limited to a small auxiliary role.
 
 ---
 
-## File & Document Handling
+# File & Document Handling
 
 | Technology | Purpose |
 |---|---|
@@ -50,7 +50,7 @@ Server usage is limited to a small auxiliary role.
 
 ---
 
-## AI / Machine Learning
+# AI / Machine Learning
 
 | Technology | Purpose |
 |---|---|
@@ -59,7 +59,7 @@ Server usage is limited to a small auxiliary role.
 
 ---
 
-## Backend
+# Backend
 
 | Technology | Purpose |
 |---|---|
@@ -67,7 +67,7 @@ Server usage is limited to a small auxiliary role.
 
 ---
 
-## Platform & Tooling
+# Platform & Tooling
 
 | Technology | Purpose |
 |---|---|

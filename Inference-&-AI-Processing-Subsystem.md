@@ -97,7 +97,7 @@ Runtime settings include:
 - WASM binary source configuration (CDN-based)
 - Runtime log level configuration
 
-These settings are applied via ort.env and are effectively global within the browser context. They affect all ONNX inference sessions created after initialization and are not scoped per model instance.
+These settings are applied via ```ort.env``` and are effectively global within the browser context. They affect all ONNX inference sessions created after initialization and are not scoped per model instance.
 
 Configuration decisions are derived from ```useConfigStore``` at construction time and are not dynamically re-applied if configuration changes during runtime.
 

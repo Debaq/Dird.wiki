@@ -36,7 +36,7 @@ Each step completes before the next begins. There is no parallel execution withi
 
 # Persistence Rules & Data Model Guarantees
 
-Detections, segmentations, post-inference image classifications, model version metadata, are all persisted. These survive reloads and crashes.
+Detections, segmentations, post-inference image classifications, are all persisted. These survive reloads and crashes.
 
 Inference results are immutable once persisted unless explicitly re-run by the user.
 
@@ -75,7 +75,7 @@ There is no retry logic, automatic recovery, or fallback between inference backe
 
 Failures are handled locally and do not propagate to global application state. Errors during optional stages (optic disc refinement, image classification) are logged and skipped without aborting the inference run.
 
-# Model lifecycle and memory management
+# Model Lifecycle & Memory Management
 
 Local models are loaded lazily on first use and remain resident in memory for the lifetime of the application session.
 
@@ -85,3 +85,25 @@ Unload and eviction are implemented by ```dispose()``` but is never called. As a
 
 Model binaries are cached using the browser cache API via the model downloader. ONNX runtime sessions themselves are not persisted and must be recreated on reload.
 
+
+# Runtime Configuration & Execution Environment
+
+ONNX Runtime configuration is performed at construction time of ```ONNXModelManager``` and applies process-wide for the duration of the application session.
+
+Runtime settings include:
+- WASM execution provider selection
+- Thread count configuration based on detected CPU vendor
+- SIMD enablement
+- WASM binary source configuration (CDN-based)
+- Runtime log level configuration
+
+These settings are applied via ort.env and are effectively global within the browser context. They affect all ONNX inference sessions created after initialization and are not scoped per model instance.
+
+Configuration decisions are derived from ```useConfigStore``` at construction time and are not dynamically re-applied if configuration changes during runtime.
+
+As a result:
+- Performance characteristics (threading, SIMD usage) are fixed for the session
+- Debugging behavior (log verbosity) depends on initial configuration
+- Changing CPU vendor or runtime-related settings requires a full application reload to take effect
+
+This runtime configuration layer does not manage model loading or execution directly, but it defines the execution environment in which all local inference runs operate.

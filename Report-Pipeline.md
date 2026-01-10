@@ -1,8 +1,19 @@
 
 
+# Purpose / Overview
+This pipeline orchestrates the creation, preview, and finalization of session reports. It combines session data, patient metadata, images, and AI-assisted analysis to generate either transient preview reports or immutable final reports. The pipeline enforces workflow rules, tracks user interaction, and integrates configuration settings dynamically, while handling offline/online modes and token-based AI processing.
+
+# Dependencies
+- IndexedDB tables: ```session```, ```patient```, ```image```, ```detections```, ```segmentations```, ```measurements```, ```report```
+- React stores: ```useConfigStore``` (dynamic config), ```useTokenStore``` (AI token count), ```usePatientStore``` (tab/view state)
+- Services / APIs: inferenceService (AI detection & classification), exportSession / downloadDirdFile (file export)
+- UI Components: ```ReportsList.tsx```, ```ReportGenerator.tsx```
+- External libraries: PDF generation utilities, IndexedDB wrappers (Dexie), translation hooks
+- Folder scopes: ```src/components/reports``` (UI), ```src/lib/analysis``` (Offline generation), ```src/lib/pdf``` (PDF generation)
+
 # Creation / Triggering
 
-Report generation is initiated in the ```ReportsList.tsx``` component, located in ```src/component/reports/ReportsList.tsx```.
+Report generation is initiated in the ReportsList.tsx``` component, located in ```src/component/reports/ReportsList.tsx```.
 
 **Preview** reports are triggered by user actions like initial report generation, regeneration. Alternatively, view or download is done via calls to ```regenerateSessionReportBlob```, which dynamically rebuilds the PDF for the session. Previews can be generated multiple times, reflecting the latest data and configuration.
 
@@ -88,10 +99,13 @@ The report record is also updated on IndexedDB:
 After finalization, the report becomes immutable, and previews cannot overwrite it.
 
 # Error Handling / Fallbacks
-- Preview regeneration errors: Failures in regenerating previews are logged; users can attempt another regeneration.
-- Final report generation errors: Any failure prevents finalization; the session remains unlocked and previous previews intact.
-- Backend AI failures: If AI calls fail or tokens are insufficient, the system automatically uses offline classification.
-- PDF rendering failures: If image rendering or drawing fails, the system logs errors and falls back to using the original image.
+| Error Type                    | Behavior / Fallback                                                       |
+| ----------------------------- | ------------------------------------------------------------------------- |
+| Preview regeneration fails    | Logs error; user can retry; existing previews intact                      |
+| Final report generation fails | Prevents finalization; session remains unlocked; previous previews intact |
+| AI failure / token shortage   | Falls back to offline classification system; notes embedded locally       |
+| PDF rendering failure         | Logs error; falls back to original images; rendering may skip overlays    |
+
 
 No automatic retry logic exists; users must manually retry failed operations.
 

@@ -1,35 +1,98 @@
-# Contribution Lifecycle
-## Creation/Making
-**Marking** contributions happen first in the Image editor, located in ```ImageAnalyzer.tsx```, inside ```src/components/canvas/ImageAnalyzer.tsx```. ```handleMarkSession``` inserts rows into the ```pendingContribution``` table. 
+# Purpose & Scope
 
-Similarly, **conclusion contributions** happen in ```DRClassificationCard.tsx```, inside ```src/components/analysis/DRClassificationCard.tsx```. **Guideline contributions** happen in ```Settings.tsx```, inside ```src/components/settings/Settings.tsx```.
+The contribution pipeline captures user-generated clinical input (image markings, classifications, and guideline feedback), persists it locally in an offline-first manner, and submits it to the backend only through explicit user action. The pipeline guarantees durability, deterministic submission order, and manual recovery from failure, while intentionally avoiding automatic retries or deduplication.
 
-**All contributions have a status**, they all start as ```pending```. These operations are all local, no server involvement yet.
+This pipeline does not perform validation, aggregation, or reconciliation of server state. Its responsibility ends at reliable client-side capture and delivery.
 
-## Persistence
-All contributions are persisted locally through IndexedDB, in the ```pendingContribution``` table. **It survives reloads, crashes and restarts**. It's an offline-first guarantee.
+# Core Invariants
 
-## Submission
-Happens only in the contributions section of the app, **manually and user-triggered**, and inside ```ContributionMenu.tsx```. **Submissions are iterated over items, grouped by type**. Session and image data are bundled together and then uploaded, then guidelines, then conclusions.
+These rules define the contribution system’s behavior and must remain true:
+- All contributions are created locally and persisted before any network interaction.
+- Contributions are immutable once marked as submitted.
+- No contribution is automatically submitted; all submission is user-triggered.
+- Failures never corrupt or partially mutate persisted contribution state.
+- There is no automatic retry, deduplication, or reconciliation logic.
+- Client-side submission locks prevent accidental double submission but do not guarantee idempotency.
 
-## Completion
-On success, ```status``` of the contribution is changed to ```submitted```. On failure, status remains unchanged, and must be re-submitted manually by the user. There's no ```failed``` state.
+# High-level Lifecycle
 
+The pipeline progresses through four strictly ordered phases:
+1. Creation (local capture)
+2. Persistence (IndexedDB durability)
+3. Submission (manual, sequential upload)
+4. Completion (status transition)
 
-# Submission Semantics
+Each phase has clear ownership and limited responsibility.
 
-## Per item submission
-The code submits:
-- Each image (plus session data) separately
-- Each guideline separately
-- Each conclusion separately
+# Dependencies & System Boundaries
 
-Each loop for each type builds a new ```formData``` with all the data for that one type of contribution, sends one fetch, and gets one response.
+The pipeline spans UI capture components, local persistence, and a thin submission layer.
 
-## Status Tracking
-Some contributions can succeed while others fail in the same run. The code tracks ```successCount``` vs ```errorCount```.
+Persistent state is stored exclusively in IndexedDB, in the pendingContribution table. This table is the sole source of truth for contribution state.
 
-It's worth noting that the submission process is **sequential and async**. The code does an ```await fetch``` for each ```for``` loop, this guarantees one submission in flight at a time, ordering is deterministic and failures do not stop the loop.
+UI capture occurs in three component scopes:
+- Image markings: ```src/components/canvas/ImageAnalyzer.tsx```
+- Classification conclusions: ```src/components/analysis/DRClassificationCard.tsx```
+- Guideline feedback: ```src/components/settings/Settings.tsx```
+
+Submission orchestration occurs only in ```ContributionMenu.tsx```.
+
+Backend interaction is limited to HTTP submission endpoints. The pipeline assumes the backend accepts non-idempotent submissions and does not expose submission status beyond success/failure of each request.
+
+# Creation Rules
+
+Contributions are created synchronously in response to user actions.
+
+Image marking contributions are created when the user marks a session in the image editor. Classification contributions are created when conclusions are edited or confirmed. Guideline contributions are created through settings interactions.
+
+All newly created contributions are inserted into the ```pendingContribution``` table with ```status = "pending"```.
+
+No network calls occur during creation.
+
+# Persistence Guarantees
+
+All contributions are persisted immediately in IndexedDB.
+
+Persistence guarantees:
+- Contributions survive reloads, crashes, and browser restarts
+- No contribution exists only in memory
+- Persistence is completed before any submission attempt is possible
+
+The pipeline is strictly offline-first.
+
+# Submission Rules
+
+Submission occurs only in the Contributions section of the app and must be explicitly initiated by the user.
+
+Submissions are processed by type in a fixed order:
+- Image contributions (with session and image data)
+- Guideline contributions
+- Conclusion contributions
+
+Each contribution item is submitted individually. A new ```FormData``` payload is constructed per item, one ```fetch``` request is issued, and a single response is awaited before proceeding.
+
+Submission is sequential and deterministic. Only one request is in flight at any time
+
+# Status Transitions
+
+Each contribution has exactly two valid states:
+- ```pending```
+- ```submitted```
+
+On successful submission, the contribution’s status is updated to ```submitted```.
+
+On failure, the contribution remains ```pending```.
+
+There is no intermediate or terminal failure state.
+
+# Completion Semantics
+
+A submission run may partially succeed.
+
+Some contributions may transition to ```submitted``` while others remain ```pending```. The system tracks success and error counts for user feedback, but does not aggregate or rollback state.
+
+Once marked ```submitted```, a contribution is never resubmitted by the client.
+
 
 # Failure Recovery
 A failed contribution remains ```pending```, so it will appear again in the contributions menu, and the user must re-submit manually. In the case of a **crash**, already submitted items are marked ```submitted```, remaining ones stay as ```pending```. Mid-upload submissions will lose progress client-side, but technically the server may have already recieved some items.
@@ -38,8 +101,18 @@ A failed contribution remains ```pending```, so it will appear again in the cont
 
 # Idempotency Assumptions
 
-## Client-side
-The client enforces a transient submission lock during an active submission to prevent accidental double-clicks. This does not constitute true deduplication or idempotency.
+Client-side submission locks prevent accidental double-clicks but do not guarantee idempotency.
 
-## Server-side
-Every submission generates a new ```$uniqueID```, so there's no check for duplicated submissions inside the API. The system assumes submissions are non-idempotent.  
+Each submission generates a new unique identifier. The backend does not perform content-based deduplication.
+
+The pipeline assumes submissions are non-idempotent. Avoiding duplicate submissions is a user and UI concern, not a system guarantee.
+
+
+# Non-goals & Explicit Exclusions
+
+The contribution pipeline intentionally does not:
+- Automatically retry failed submissions
+- Deduplicate content
+- Validate server acceptance beyond HTTP success
+- Merge or reconcile duplicate submissions
+- Perform background or scheduled uploads

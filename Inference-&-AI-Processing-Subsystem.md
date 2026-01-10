@@ -24,7 +24,7 @@ Local inference runs ONNX models fully in the browser and is the only active exe
 
 Because API inference is inactive, there is currently no guarded trust boundary, consent enforcement, or audit mechanism for external transmission. Enabling it would introduce a critical privacy boundary.
 
-# Trigger Points and Orchestration
+# Triggering & Orchestration
 
 Inference is user-triggered from session-scoped workflows, primarily inside ```src/components/upload/SessionView.tsx```. Image level re-analysis can also be triggered from ```ImageAnalyzer.tsx```, but all execution routes through the same orchestration layer
 
@@ -48,7 +48,7 @@ The following artifacts are transient and never persisted: raw model outputs, te
 
 Immutability is enforced by workflow conventions rather than database constraints.
 
-# Re-execution and overwrite behaviour
+# Re-execution & Overwrite Rules
 
 Re-running inference is user-triggered only. It deletes and replaces AI-generated records associated with the image.
 

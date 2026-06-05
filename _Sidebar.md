@@ -1,29 +1,17 @@
-**[Home](Home)**
+### DIRD+ Wiki
+
+- [Home](Home)
+- [01. Installation & Build](01.-Installation)
+- [02. Architecture & Tech Stack](02.-Architecture)
+- [03. Core Screens](03.-Core-Screens)
+- [04. State Stores](04.-State-Stores)
+- [05. Database](05.-Database)
+- [06. Imports & Exports](06.-Imports-&-Exports)
+- [07. Report Pipeline](07.-Report-Pipeline)
+- [08. Inference & AI](08.-Inference-&-AI)
+- [09. Model Interface](09.-Model-Interface)
+- [10. Clinical Guidelines](10.-Clinical-Guidelines)
+- [11. Security & Privacy](11.-Security-&-Privacy)
 
 ---
-
-**Comenzar**
-- [Instalación](01.-Installation)
-- [Stack Tecnológico](02.-Tech-Stack)
-
-**Contexto**
-- [Salud Pública](11.-Problema-de-Salud-Publica)
-- [Competidores](12.-Analisis-Competitivo)
-- [Referencias](13.-Referencias-Cientificas)
-
-**Arquitectura**
-- [Pantallas y Rutas](03.-Core-Screens)
-- [Stores](04.-Stores)
-
-**Datos**
-- [Base de Datos](05.-Database)
-- [Import / Export](06.-Imports-&-Exports)
-
-**Pipelines**
-- [Contribuciones](07.-Contribution-Pipeline)
-- [Reportes](08.-Report-Pipeline)
-- [Tokens](09.-Token-Pipeline)
-
-**IA**
-- [Inferencia](10.-Inference-&-AI-Processing-Subsystem)
-- [Guías Clínicas](14.-Guias-Clinicas)
+[README](https://github.com/Debaq/Dird/blob/main/README.md) · [Models](https://github.com/Debaq/dird_models)
